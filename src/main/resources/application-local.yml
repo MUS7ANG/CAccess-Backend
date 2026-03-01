@@ -1,0 +1,22 @@
+server:
+  port: ${SERVER_PORT:8081}
+spring:
+  config:
+    activate:
+      on-profile: local
+    import: optional:file:.env[.properties]
+
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/qa_cloud
+    username: ${LOCAL_POSTGRES_USER}
+    password: ${LOCAL_POSTGRES_PASSWORD}
+    hikari:
+      connection-timeout: 60000
+      initialization-fail-timeout: 60000
+
+  flyway:
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+

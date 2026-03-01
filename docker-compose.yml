@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: qa_cloud_db
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+    restart: always
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $POSTGRES_USER" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_SHARED_BUFFERS: 256MB
+      POSTGRES_WORK_MEM: 8MB
+      POSTGRES_MAINTENANCE_WORK_MEM: 64MB
+      TZ: Asia/Bishkek
+    command: ["postgres", "-c", "timezone=Asia/Bishkek"]
+    expose:
+      - "5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    image: qa_cloud_backend:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      TZ: Asia/Bishkek
+      SPRING_DATASOURCE_URL: jdbc:postgresql://qa_cloud_db:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      QA_STORAGE_ROOT: /storage
+    env_file:
+      - .env
+    container_name: qa_cloud_backend
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "2067:2067"
+    volumes:
+      - ${STORAGE_PATH:-/home/vdsuser/qa-cloud-deploy/qa-cloud/storage}:/storage
+volumes:
+  pgdata:

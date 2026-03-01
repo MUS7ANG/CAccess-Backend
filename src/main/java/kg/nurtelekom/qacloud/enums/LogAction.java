@@ -1,0 +1,20 @@
+package kg.nurtelekom.qacloud.enums;
+
+public enum LogAction {
+    UPLOAD_FILE,
+    DOWNLOAD_FILE,
+    DELETE_FILE,
+    SOFT_DELETE_FILE,
+    HARD_DELETE_FILE,
+    CREATE_DIRECTORY,
+    DELETE_DIRECTORY,
+    RENAME_DIRECTORY,
+    LOGIN,
+    LOGOUT,
+    API_KEY_LOGIN,
+    REFRESH_TOKEN,
+    UPDATE_CLIENT,
+    DELETE_CLIENT,
+    HARD_DELETE_CLIENT,
+    REGENERATE_API_KEY
+}

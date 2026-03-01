@@ -1,0 +1,34 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 60MB
+      enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger
+    operations-sorter: method
+    tags-sorter: alpha
+    display-request-duration: true
+    persist-authorization: true
+    try-it-out-enabled: true
+    filter: true
+    display-operation-id: false
+    default-model-expand-depth: 2
+    default-models-expand-depth: 1
+  api-docs:
+    path: /api-docs
+
+security:
+  jwt:
+    secret: 0451d3c492d6099c7363b58de3bf1048490bc72b51dd4ee2de080503430f0766
+    access: 1
+    refresh: 7
+
+qa:
+  storage:
+    root: /tmp/qa-storage

@@ -1,0 +1,68 @@
+package kg.nurtelekom.qacloud.security.filter;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import kg.nurtelekom.qacloud.exception.ClientNotFoundException;
+import kg.nurtelekom.qacloud.model.Client;
+import kg.nurtelekom.qacloud.security.model.ApiKeyPrincipal;
+import kg.nurtelekom.qacloud.service.ClientService;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.util.List;
+
+@Component
+@RequiredArgsConstructor
+@Slf4j
+public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
+
+    private static final String API_KEY_HEADER = "X-API-Key";
+
+    private final ClientService clientService;
+
+    @Override
+    protected void doFilterInternal(
+            HttpServletRequest request,
+            @NonNull HttpServletResponse response,
+            @NonNull FilterChain filterChain
+    ) throws ServletException, IOException {
+
+        String apiKey = request.getHeader(API_KEY_HEADER);
+
+        if (apiKey != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            try {
+                Client client = clientService.getClientEntityByApiKey(apiKey);
+
+                ApiKeyPrincipal principal = new ApiKeyPrincipal(
+                        client.getId(),
+                        client.getClientSystemId()
+                );
+
+                Authentication authentication =
+                        new UsernamePasswordAuthenticationToken(
+                                principal,
+                                null,
+                                List.of(new SimpleGrantedAuthority(principal.role().name()))
+                        );
+
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+
+
+            } catch (ClientNotFoundException ex) {
+                logger.debug("Неверный API ключ");
+            }
+        }
+
+        filterChain.doFilter(request, response);
+    }
+}

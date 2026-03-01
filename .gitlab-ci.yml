@@ -1,0 +1,31 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  DOCKER_HOST: unix:///var/run/docker.sock
+  DOCKER_TLS_CERTDIR: ""
+
+build-backend:
+  stage: build
+  image: docker:24
+
+  script:
+    - echo "=== Building Docker image ==="
+    - docker build -t qa_cloud_backend:latest .
+  only:
+    - master
+
+
+deploy:
+  stage: deploy
+  image: docker:24
+  script:
+    - echo "=== Deploying ==="
+    - git config --global --add safe.directory /home/vdsuser/qa-cloud-deploy/backend
+    - cd /home/vdsuser/qa-cloud-deploy/backend
+    - git fetch origin master
+    - git reset --hard origin/master
+    - docker compose up -d --build
+  only:
+    - master
